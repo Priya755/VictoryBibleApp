@@ -37,6 +37,7 @@ export function SiteHeader() {
           <Link href="/christian-books">Christian Books <span>⌄</span></Link>
           <Link href="/kids-special">Kids’ Corner <span>⌄</span></Link>
           <Link href="/gifts">Gifts <span>⌄</span></Link>
+          <Link href="/frames">Frames</Link>
         </nav>
         <div className="header-actions">
           <form className="search-box" onSubmit={submitSearch}>

@@ -21,6 +21,7 @@ export function Icon({
     books: <><path d="M4 5a2 2 0 0 1 2-2h14v5H6a2 2 0 0 1-2-2Z" /><path d="M4 5v13a2 2 0 0 0 2 2h14v-5H6a2 2 0 0 1-2-2" /><path d="M8 3v5M8 15v5" /></>,
     child: <><circle cx="12" cy="8" r="5" /><path d="M5 21a7 7 0 0 1 14 0" /><path d="M9 8h.01M15 8h.01M10 11h4" /></>,
     gift: <><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M5 12v9h14v-9M12 8v13" /><path d="M12 8H8.5a2.5 2.5 0 1 1 2.5-2.5V8Zm0 0h3.5a2.5 2.5 0 1 0-2.5-2.5V8Z" /></>,
+    frame: <><rect x="3" y="3" width="18" height="18" rx="1" /><rect x="7" y="7" width="10" height="10" rx="1" /></>,
     truck: <><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z" /><circle cx="7.5" cy="19" r="1.5" /><circle cx="17.5" cy="19" r="1.5" /><path d="M6 4h6M5 2h5" /></>,
     shield: <><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></>,
     heart: <><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" /></>,

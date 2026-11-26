@@ -4,10 +4,14 @@ export type StoreCategory = {
   icon: string;
 };
 
+export const bibleSubcategories = ["Hardbinding", "Soft binding"] as const;
+export type BibleSubcategory = (typeof bibleSubcategories)[number];
+
 export type Product = {
   id: string;
   name: string;
   category: string;
+  subcategory?: BibleSubcategory;
   price: number;
   image?: string;
   cover: string;
@@ -22,6 +26,7 @@ export const categories: StoreCategory[] = [
   { slug: "christian-books", name: "Christian Books", icon: "books" },
   { slug: "kids-special", name: "Kids' Special", icon: "child" },
   { slug: "gifts", name: "Gifts", icon: "gift" },
+  { slug: "frames", name: "Frames", icon: "frame" },
 ];
 
 // Example records are shaped so they can be replaced by database results.
@@ -30,6 +35,7 @@ export const products: Product[] = [
     id: "esv-study-bible",
     name: "ESV Study Bible",
     category: "bibles",
+    subcategory: "Hardbinding",
     price: 1499,
     cover: "#183751",
     coverAccent: "#db9d4b",
@@ -80,6 +86,7 @@ export const products: Product[] = [
     id: "journaling-bible",
     name: "The Journaling Bible",
     category: "bibles",
+    subcategory: "Soft binding",
     price: 1299,
     cover: "#80604a",
     coverAccent: "#e6cfaa",
@@ -120,6 +127,34 @@ export const products: Product[] = [
     cover: "#2c5069",
     coverAccent: "#f08332",
     subtitle: "A LITTLE ENCOURAGEMENT DAILY",
+  },
+  {
+    id: "psalm-23-scripture-frame",
+    name: "Psalm 23 Scripture Frame",
+    category: "frames",
+    price: 899,
+    cover: "#3d5948",
+    coverAccent: "#d9b66f",
+    subtitle: "THE LORD IS MY SHEPHERD",
+    featured: true,
+  },
+  {
+    id: "faith-hope-love-frame",
+    name: "Faith, Hope & Love Frame",
+    category: "frames",
+    price: 749,
+    cover: "#82624e",
+    coverAccent: "#ead4a6",
+    subtitle: "FAITH • HOPE • LOVE",
+  },
+  {
+    id: "be-still-frame",
+    name: "Be Still and Know Frame",
+    category: "frames",
+    price: 1099,
+    cover: "#375c72",
+    coverAccent: "#e2c47e",
+    subtitle: "BE STILL AND KNOW",
   },
 ];
 

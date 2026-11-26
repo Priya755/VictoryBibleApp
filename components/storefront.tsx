@@ -33,6 +33,7 @@ const categoryIcon: Record<string, string> = {
   "christian-books": "christian-books",
   "kids-special": "kids-book",
   gifts: "gift",
+  frames: "frame",
 };
 
 export function Storefront() {

@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 
 export const metadata: Metadata = {
   title: "Victory Bible Store | Books. Faith. Hope.",
-  description: "Discover Bibles, devotionals, Christian books, kids' stories, and thoughtful gifts at Victory Bible Store.",
+  description: "Discover Bibles, devotionals, Christian books, kids' stories, picture frames, and thoughtful gifts at Victory Bible Store.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

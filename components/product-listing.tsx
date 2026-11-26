@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
-import { categories, formatPrice, type Product } from "@/lib/products";
+import { bibleSubcategories, categories, formatPrice, type BibleSubcategory, type Product } from "@/lib/products";
 
 type PriceFilter = "all" | "under-500" | "500-999" | "1000-plus";
 type SortOrder = "featured" | "price-low" | "price-high" | "name";
@@ -12,24 +12,29 @@ export function ProductListing({
   initialProducts,
   title,
   showCategoryFilter = false,
+  showSubcategoryFilter = false,
 }: {
   initialProducts: Product[];
   title: string;
   showCategoryFilter?: boolean;
+  showSubcategoryFilter?: boolean;
 }) {
   const [category, setCategory] = useState("all");
+  const [subcategory, setSubcategory] = useState<"all" | BibleSubcategory>("all");
   const [priceRange, setPriceRange] = useState<PriceFilter>("all");
   const [sortOrder, setSortOrder] = useState<SortOrder>("featured");
+  const showBindingFilter = showSubcategoryFilter && (!showCategoryFilter || category === "bibles");
 
   const visibleProducts = useMemo(() => {
     const filtered = initialProducts.filter((product) => {
       const matchesCategory = !showCategoryFilter || category === "all" || product.category === category;
+      const matchesSubcategory = !showBindingFilter || subcategory === "all" || product.subcategory === subcategory;
       const matchesPrice =
         priceRange === "all" ||
         (priceRange === "under-500" && product.price < 500) ||
         (priceRange === "500-999" && product.price >= 500 && product.price <= 999) ||
         (priceRange === "1000-plus" && product.price >= 1000);
-      return matchesCategory && matchesPrice;
+      return matchesCategory && matchesSubcategory && matchesPrice;
     });
 
     return filtered.sort((a, b) => {
@@ -38,7 +43,7 @@ export function ProductListing({
       if (sortOrder === "name") return a.name.localeCompare(b.name);
       return Number(Boolean(b.featured)) - Number(Boolean(a.featured));
     });
-  }, [category, initialProducts, priceRange, showCategoryFilter, sortOrder]);
+  }, [category, initialProducts, priceRange, showCategoryFilter, showBindingFilter, sortOrder, subcategory]);
 
   return (
     <section className="collection-page content-width">
@@ -60,9 +65,18 @@ export function ProductListing({
           {showCategoryFilter && (
             <label>
               <span>Category</span>
-              <select value={category} onChange={(event) => setCategory(event.target.value)}>
+              <select value={category} onChange={(event) => { setCategory(event.target.value); setSubcategory("all"); }}>
                 <option value="all">All categories</option>
                 {categories.map((item) => <option value={item.slug} key={item.slug}>{item.name}</option>)}
+              </select>
+            </label>
+          )}
+          {showBindingFilter && (
+            <label>
+              <span>Subcategory</span>
+              <select value={subcategory} onChange={(event) => setSubcategory(event.target.value as "all" | BibleSubcategory)}>
+                <option value="all">All subcategories</option>
+                {bibleSubcategories.map((item) => <option value={item} key={item}>{item}</option>)}
               </select>
             </label>
           )}
@@ -94,8 +108,8 @@ export function ProductListing({
       ) : (
         <div className="collection-empty">
           <h2>No products match these filters</h2>
-          <p>Try a different price range or category.</p>
-          <button onClick={() => { setCategory("all"); setPriceRange("all"); }}>Clear filters</button>
+          <p>Try adjusting your filters.</p>
+          <button onClick={() => { setCategory("all"); setSubcategory("all"); setPriceRange("all"); }}>Clear filters</button>
         </div>
       )}
     </section>

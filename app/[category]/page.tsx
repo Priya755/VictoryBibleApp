@@ -14,7 +14,11 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
   const categoryProducts = products.filter((product) => product.category === slug);
   return (
     <main className="page-shell">
-      <ProductListing initialProducts={categoryProducts} title={category.name} />
+      <ProductListing
+        initialProducts={categoryProducts}
+        title={category.name}
+        showSubcategoryFilter={slug === "bibles"}
+      />
     </main>
   );
 }
