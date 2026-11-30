@@ -7,6 +7,13 @@ export type StoreCategory = {
 export const bibleSubcategories = ["Hardbinding", "Soft binding"] as const;
 export type BibleSubcategory = (typeof bibleSubcategories)[number];
 
+export type ProductImageProvider = "CLOUDINARY" | "GOOGLE_DRIVE" | "DROPBOX";
+
+export type ProductImage = {
+  provider: ProductImageProvider;
+  url: string;
+};
+
 export type Product = {
   id: string;
   name: string;
@@ -14,6 +21,11 @@ export type Product = {
   subcategory?: BibleSubcategory;
   price: number;
   image?: string;
+  images?: ProductImage[];
+  isbn?: string;
+  author?: string;
+  description?: string;
+  stockLabel?: boolean;
   cover: string;
   coverAccent: string;
   subtitle: string;
@@ -22,8 +34,8 @@ export type Product = {
 
 export const categories: StoreCategory[] = [
   { slug: "bibles", name: "Bibles", icon: "book-open" },
-  { slug: "devotionals", name: "Devotionals", icon: "hands" },
-  { slug: "christian-books", name: "Christian Books", icon: "books" },
+  { slug: "devotionals", name: "Devotionals", icon: "devotional-book" },
+  { slug: "christian-books", name: "Christian Books", icon: "christian-books" },
   { slug: "kids-special", name: "Kids' Special", icon: "child" },
   { slug: "gifts", name: "Gifts", icon: "gift" },
   { slug: "frames", name: "Frames", icon: "frame" },

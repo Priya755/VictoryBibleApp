@@ -6,3 +6,6 @@ coverage
 *.tsbuildinfo
 .env*
 !.env.example
+/api/dist/
+/api/coverage/
+/api/src/generated/prisma/

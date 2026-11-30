@@ -37,6 +37,7 @@ export function ProductCover({
           onLoad={() => setImageState("loaded")}
           sizes={isDetail ? "(max-width: 760px) 85vw, 360px" : "(max-width: 760px) 94px, 104px"}
           src={product.image}
+          unoptimized
         />
       )}
     </div>

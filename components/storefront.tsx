@@ -1,73 +1,63 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
-import { categories, products } from "@/lib/products";
+import type { Product, StoreCategory } from "@/lib/products";
+import type { HomeBanner } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
 import { Icon } from "@/components/icons";
 
-const slides = [
-  {
-    eyebrow: "Bibles  •  Christian Books  •  Inspiring Gifts",
-    title: <>Grow Your Faith.<br />Discover His Word.</>,
-    button: "Shop Now",
-    theme: "hero-one",
-  },
-  {
-    eyebrow: "A little hope for every day",
-    title: <>Find Peace in<br />Every Page.</>,
-    button: "Explore Books",
-    theme: "hero-two",
-  },
-  {
-    eyebrow: "Thoughtful gifts, lasting faith",
-    title: <>Share His Light.<br />Give with Love.</>,
-    button: "Find a Gift",
-    theme: "hero-three",
-  },
-];
-
-const categoryIcon: Record<string, string> = {
-  bibles: "book-open",
-  devotionals: "devotional-book",
-  "christian-books": "christian-books",
-  "kids-special": "kids-book",
-  gifts: "gift",
-  frames: "frame",
-};
-
-export function Storefront() {
+export function Storefront({
+  categories,
+  products,
+  banners,
+}: {
+  categories: StoreCategory[];
+  products: Product[];
+  banners: HomeBanner[];
+}) {
   const [slide, setSlide] = useState(0);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setSlide((current) => (current + 1) % slides.length), 6500);
+    if (banners.length < 2) return;
+    const timer = window.setInterval(() => setSlide((current) => (current + 1) % banners.length), 6500);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [banners.length]);
 
-  const currentSlide = slides[slide];
+  if (banners.length === 0) throw new Error("Add at least one active banner in the admin screen");
+  const currentSlide = banners[slide % banners.length];
 
   return (
     <main>
       <section className={`hero ${currentSlide.theme}`} aria-label="Featured collections">
-        <button className="hero-arrow hero-prev" onClick={() => setSlide((slide + slides.length - 1) % slides.length)} aria-label="Previous slide"><Icon name="left" /></button>
+        {currentSlide.imageUrl && <Image className="hero-image" src={currentSlide.imageUrl} alt="" fill unoptimized />}
+        <button className="hero-arrow hero-prev" onClick={() => setSlide((slide + banners.length - 1) % banners.length)} aria-label="Previous slide"><Icon name="left" /></button>
         <div className="hero-content">
-          <h1>{currentSlide.title}</h1>
+          <h1>{currentSlide.title.split("\n").map((line, index) => <span key={index}>{index > 0 && <br />}{line}</span>)}</h1>
           <div className="hero-rule" />
           <p>{currentSlide.eyebrow}</p>
-          <Link className="primary-button" href="/shop">{currentSlide.button}<Icon name="arrow" /></Link>
+          <Link className="primary-button" href={currentSlide.targetUrl}>{currentSlide.buttonLabel}<Icon name="arrow" /></Link>
         </div>
-        <div className="hero-bible" aria-hidden="true"><div className="bible-pages" /><span>HOLY<br />BIBLE</span><i /></div>
-        <div className="hero-cross" aria-hidden="true"><i /><b /></div>
-        <button className="hero-arrow hero-next" onClick={() => setSlide((slide + 1) % slides.length)} aria-label="Next slide"><Icon name="right" /></button>
-        <div className="hero-dots" aria-label={`Slide ${slide + 1} of ${slides.length}`}>
-          {slides.map((item, index) => <button key={item.theme} className={index === slide ? "selected" : ""} onClick={() => setSlide(index)} aria-label={`Show slide ${index + 1}`} />)}
+        <div className="hero-bible-art" aria-hidden="true">
+          <Image
+            src="/hero-bible-realistic.png"
+            alt=""
+            fill
+            unoptimized
+            sizes="(max-width: 760px) 80vw, 65vw"
+          />
+        </div>
+        <button className="hero-arrow hero-next" onClick={() => setSlide((slide + 1) % banners.length)} aria-label="Next slide"><Icon name="right" /></button>
+        <div className="hero-dots" aria-label={`Slide ${slide + 1} of ${banners.length}`}>
+          {banners.map((item, index) => <button key={item.id} className={index === slide ? "selected" : ""} onClick={() => setSlide(index)} aria-label={`Show slide ${index + 1}`} />)}
         </div>
       </section>
 
       <section className="category-strip content-width" aria-label="Shop by category">
         {categories.map((category) => (
           <Link href={`/${category.slug}`} className={`category-tile category-${category.slug}`} key={category.slug}>
-            <Icon name={categoryIcon[category.slug]} />
+            <Icon name={category.icon} />
             <span>{category.name}</span>
           </Link>
         ))}

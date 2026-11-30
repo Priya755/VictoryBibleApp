@@ -19,7 +19,22 @@ export function Icon({
     "kids-book": <><path d="M6.5 9.5c-.6-2.4 1.5-5.5 5.5-5.5s6.1 3.1 5.5 5.5M7 8c1.8 1 3.2 1 5 0 1.8 1 3.2 1 5 0" /><circle cx="12" cy="11" r="5" /><path d="M9.8 11h.01M14.2 11h.01M10 13.3c1.2 1 2.8 1 4 0M5 21a7 7 0 0 1 14 0M3.5 6.5l1-1m16 1-1-1" /></>,
     hands: <><path d="m12 14 2 2 5-5a2 2 0 0 1 3 3l-7 7-5-5" /><path d="m8 14-2 2-4-4a2 2 0 0 1 3-3l3 3" /><path d="M12 13V4a2 2 0 1 1 4 0v6" /><path d="M8 11V6a2 2 0 1 1 4 0" /></>,
     books: <><path d="M4 5a2 2 0 0 1 2-2h14v5H6a2 2 0 0 1-2-2Z" /><path d="M4 5v13a2 2 0 0 0 2 2h14v-5H6a2 2 0 0 1-2-2" /><path d="M8 3v5M8 15v5" /></>,
-    child: <><circle cx="12" cy="8" r="5" /><path d="M5 21a7 7 0 0 1 14 0" /><path d="M9 8h.01M15 8h.01M10 11h4" /></>,
+    child: <>
+      <path d="M3.5 15.2c.4-2.2 2.1-3.8 4.6-3.8s4.2 1.6 4.6 3.8v1.3h-9.2z" fill="#7cae98" stroke="none" />
+      <path d="M11.3 15.2c.4-2.2 2.1-3.8 4.6-3.8s4.2 1.6 4.6 3.8v1.3h-9.2z" fill="#e9a365" stroke="none" />
+      <circle cx="8.1" cy="7.5" r="3.3" fill="#f3c387" stroke="none" />
+      <circle cx="15.9" cy="7.5" r="3.3" fill="#edb17b" stroke="none" />
+      <path d="M4.9 7.4a3.2 3.2 0 0 1 6.4 0v.5c-1.1-.6-2-.5-2.8.1-.9-.8-2.2-.8-3.6-.1z" fill="#76513d" stroke="none" />
+      <path d="M12.7 7.4a3.2 3.2 0 0 1 6.4 0v.5c-1.1-.6-2-.5-2.8.1-.9-.8-2.2-.8-3.6-.1z" fill="#76513d" stroke="none" />
+      <g fill="#493b35" stroke="none">
+        <circle cx="7.1" cy="8" r=".35" />
+        <circle cx="9.1" cy="8" r=".35" />
+        <circle cx="14.9" cy="8" r=".35" />
+        <circle cx="16.9" cy="8" r=".35" />
+      </g>
+      <path d="M4.5 14.2c2.6-.8 5-.4 7.5 1.2v5.3c-2.5-1.6-4.9-2-7.5-1.2zm15 0c-2.6-.8-5-.4-7.5 1.2v5.3c2.5-1.6 4.9-2 7.5-1.2z" fill="#fffaf0" stroke="#a97818" strokeWidth="1.1" />
+      <path d="M12 15.4v5.3m-5.3-4 .9.1m8.8-.1-.9.1" fill="none" stroke="#d3a866" strokeWidth=".8" />
+    </>,
     gift: <><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M5 12v9h14v-9M12 8v13" /><path d="M12 8H8.5a2.5 2.5 0 1 1 2.5-2.5V8Zm0 0h3.5a2.5 2.5 0 1 0-2.5-2.5V8Z" /></>,
     frame: <><rect x="3" y="3" width="18" height="18" rx="1" /><rect x="7" y="7" width="10" height="10" rx="1" /></>,
     truck: <><path d="M3 7h11v11H3zM14 11h4l3 3v4h-7z" /><circle cx="7.5" cy="19" r="1.5" /><circle cx="17.5" cy="19" r="1.5" /><path d="M6 4h6M5 2h5" /></>,

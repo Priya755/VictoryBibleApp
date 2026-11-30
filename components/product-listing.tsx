@@ -3,24 +3,28 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
-import { bibleSubcategories, categories, formatPrice, type BibleSubcategory, type Product } from "@/lib/products";
+import { formatPrice, type Product, type StoreCategory } from "@/lib/products";
 
 type PriceFilter = "all" | "under-500" | "500-999" | "1000-plus";
 type SortOrder = "featured" | "price-low" | "price-high" | "name";
 
 export function ProductListing({
   initialProducts,
+  categories,
+  subcategories = [],
   title,
   showCategoryFilter = false,
   showSubcategoryFilter = false,
 }: {
   initialProducts: Product[];
+  categories: StoreCategory[];
+  subcategories?: string[];
   title: string;
   showCategoryFilter?: boolean;
   showSubcategoryFilter?: boolean;
 }) {
   const [category, setCategory] = useState("all");
-  const [subcategory, setSubcategory] = useState<"all" | BibleSubcategory>("all");
+  const [subcategory, setSubcategory] = useState("all");
   const [priceRange, setPriceRange] = useState<PriceFilter>("all");
   const [sortOrder, setSortOrder] = useState<SortOrder>("featured");
   const showBindingFilter = showSubcategoryFilter && (!showCategoryFilter || category === "bibles");
@@ -74,9 +78,9 @@ export function ProductListing({
           {showBindingFilter && (
             <label>
               <span>Subcategory</span>
-              <select value={subcategory} onChange={(event) => setSubcategory(event.target.value as "all" | BibleSubcategory)}>
+              <select value={subcategory} onChange={(event) => setSubcategory(event.target.value)}>
                 <option value="all">All subcategories</option>
-                {bibleSubcategories.map((item) => <option value={item} key={item}>{item}</option>)}
+                {subcategories.map((item) => <option value={item} key={item}>{item}</option>)}
               </select>
             </label>
           )}

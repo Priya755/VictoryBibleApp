@@ -1,0 +1,23 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Start Next.js dev server",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"dev"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Validate category changes",
+			"type": "shell",
+			"command": "npm run typecheck && npm run lint",
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

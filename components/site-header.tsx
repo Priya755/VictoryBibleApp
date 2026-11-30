@@ -4,11 +4,17 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import { categories } from "@/lib/products";
+import type { StoreCategory } from "@/lib/products";
 import { useStore } from "@/components/store-provider";
 import { Icon } from "@/components/icons";
 
-export function SiteHeader() {
+export function SiteHeader({
+  categories,
+  tickerMessage,
+}: {
+  categories: StoreCategory[];
+  tickerMessage: string;
+}) {
   const { itemCount } = useStore();
   const router = useRouter();
   const [search, setSearch] = useState("");
@@ -21,9 +27,18 @@ export function SiteHeader() {
 
   return (
     <>
-      <div className="scripture-bar">
-        <p><span className="cross-mark">✝</span> “Your word is a lamp to my feet and a light to my path.” <span>— Psalm 119:105</span></p>
-        <div><Link href="/about">About Us</Link><i /> <Link href="/contact">Contact Us</Link><i /> <Link href="/help">Help</Link></div>
+      <div className="announcement-bar">
+        <div className="ticker-window" aria-hidden="true">
+          <div className="ticker-track">
+            <span className="ticker-copy">{tickerMessage}</span>
+            <span className="ticker-copy ticker-copy-duplicate">{tickerMessage}</span>
+          </div>
+        </div>
+        <span className="sr-only">Store announcement: {tickerMessage}</span>
+        <div className="ticker-contact">
+          <a href="tel:9704411003">Call: 9704411003</a>
+          <a href="https://www.instagram.com/victory_bible_store/" target="_blank" rel="noreferrer">Instagram</a>
+        </div>
       </div>
       <header className="site-header">
         <Link className="brand" href="/" aria-label="Victory Bible Store home">
@@ -33,11 +48,7 @@ export function SiteHeader() {
         <nav className="main-nav" aria-label="Main navigation">
           <Link className="nav-active" href="/">Home</Link>
           <Link href="/shop">Shop <span>⌄</span></Link>
-          <Link href="/bibles">Bibles <span>⌄</span></Link>
-          <Link href="/christian-books">Christian Books <span>⌄</span></Link>
-          <Link href="/kids-special">Kids’ Corner <span>⌄</span></Link>
-          <Link href="/gifts">Gifts <span>⌄</span></Link>
-          <Link href="/frames">Frames</Link>
+          {categories.map((category) => <Link href={`/${category.slug}`} key={category.slug}>{category.name}</Link>)}
         </nav>
         <div className="header-actions">
           <form className="search-box" onSubmit={submitSearch}>

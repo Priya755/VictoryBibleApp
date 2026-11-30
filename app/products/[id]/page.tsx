@@ -3,11 +3,8 @@ import { notFound } from "next/navigation";
 import { ProductCartControl } from "@/components/product-cart-control";
 import { ProductCard } from "@/components/product-card";
 import { ProductCover } from "@/components/product-cover";
-import { categories, formatPrice, products } from "@/lib/products";
-
-export function generateStaticParams() {
-  return products.map(({ id }) => ({ id }));
-}
+import { getCategories, getProduct, getProducts } from "@/lib/catalog";
+import { formatPrice } from "@/lib/products";
 
 export default async function ProductPage({
   params,
@@ -15,7 +12,11 @@ export default async function ProductPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const product = products.find((item) => item.id === id);
+  const [product, categories, products] = await Promise.all([
+    getProduct(id),
+    getCategories(),
+    getProducts(),
+  ]);
   if (!product) notFound();
 
   const category = categories.find((item) => item.slug === product.category);

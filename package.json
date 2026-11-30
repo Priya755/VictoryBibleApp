@@ -7,7 +7,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "api:dev": "npm --prefix api run start:dev",
+    "api:build": "npm --prefix api run build",
+    "api:test": "npm --prefix api test",
+    "db:migrate": "npm --prefix api run db:migrate",
+    "db:seed": "npm --prefix api run db:seed",
+    "db:up": "docker compose --env-file api/.env up -d",
+    "db:down": "docker compose --env-file api/.env down"
   },
   "dependencies": {
     "next": "^16.0.0",

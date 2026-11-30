@@ -1,8 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { categories } from "@/lib/products";
+import type { StoreCategory } from "@/lib/products";
 
-export function SiteFooter() {
+export function SiteFooter({ categories }: { categories: StoreCategory[] }) {
   return (
     <footer className="site-footer">
       <div className="footer-main">
