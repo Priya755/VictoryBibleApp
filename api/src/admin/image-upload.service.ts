@@ -21,7 +21,7 @@ export class ImageUploadService {
   upload(buffer: Buffer): Promise<{ imageUrl: string }> {
     if (!this.configured) {
       throw new ServiceUnavailableException(
-        'Cloudinary image uploads are not configured',
+        'Cloudinary image uploads are not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET in api/.env, then restart the API.',
       );
     }
 

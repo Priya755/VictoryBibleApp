@@ -15,6 +15,7 @@ import {
   ArrayMaxSize,
   IsArray,
   ValidateNested,
+  IsISO8601,
 } from 'class-validator';
 
 export class SaveCategoryDto {
@@ -188,6 +189,35 @@ export class UpdateStoreSettingDto {
   @MinLength(1)
   @MaxLength(200)
   tickerMessage!: string;
+}
+
+export class SaveFlashMessageDto {
+  @IsOptional()
+  @IsString()
+  @MinLength(1)
+  message?: string;
+
+  @IsOptional()
+  @IsString()
+  @IsIn(['info', 'warning', 'success', 'error'])
+  type?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  sortOrder?: number;
+
+  @IsOptional()
+  @IsISO8601()
+  startDate?: string;
+
+  @IsOptional()
+  @IsISO8601()
+  endDate?: string;
 }
 
 export class CreateAdminUserDto {

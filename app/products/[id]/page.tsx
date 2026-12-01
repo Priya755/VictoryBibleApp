@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductCartControl } from "@/components/product-cart-control";
 import { ProductCard } from "@/components/product-card";
-import { ProductCover } from "@/components/product-cover";
+import { ProductGallery } from "@/components/product-gallery";
 import { getCategories, getProduct, getProducts } from "@/lib/catalog";
 import { formatPrice } from "@/lib/products";
 
@@ -42,7 +42,7 @@ export default async function ProductPage({
         </p>
         <section className="product-detail">
           <div className="product-detail-image-wrap">
-            <ProductCover product={product} className="product-detail-cover" />
+            <ProductGallery product={product} detail />
           </div>
           <div className="product-detail-info">
             {category && <p className="collection-eyebrow">{category.name}</p>}

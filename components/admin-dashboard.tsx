@@ -2,7 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 
-type Role = "ADMIN" | "PRODUCT_NAME_EDITOR";
+type Role = "ADMIN" | "PRODUCT_USER" | "PRODUCT_NAME_EDITOR";
 type AdminUser = { sub: string; email: string; role: Role };
 type ProductImageProvider = "CLOUDINARY" | "GOOGLE_DRIVE" | "DROPBOX";
 type ProductImageDraft = { provider: ProductImageProvider; url: string };
@@ -43,6 +43,15 @@ type Banner = {
   theme: string;
   sortOrder: number;
   isActive: boolean;
+};
+type FlashMessage = {
+  id: string;
+  message: string;
+  type: string;
+  isActive: boolean;
+  sortOrder: number;
+  startDate: string | null;
+  endDate: string | null;
 };
 type ManagedUser = { id: string; email: string; role: Role; isActive: boolean };
 type ProductFormState = {
@@ -121,8 +130,10 @@ export function AdminDashboard() {
   const [banners, setBanners] = useState<Banner[]>([]);
   const [tickerMessage, setTickerMessage] = useState("");
   const [users, setUsers] = useState<ManagedUser[]>([]);
-  const [tab, setTab] = useState<"products" | "categories" | "banners" | "users">("products");
+  const [tab, setTab] = useState<"products" | "categories" | "banners" | "flash-messages" | "users">("products");
+  const [flashMessages, setFlashMessages] = useState<FlashMessage[]>([]);
   const [editingProductId, setEditingProductId] = useState("");
+  const [restoringProductId, setRestoringProductId] = useState("");
   const [productForm, setProductForm] = useState<ProductFormState>(emptyProduct);
   const [categoryDrafts, setCategoryDrafts] = useState<Record<string, { name: string; slug: string; icon: string }>>({});
   const [subcategoryDrafts, setSubcategoryDrafts] = useState<Record<string, string>>({});
@@ -132,18 +143,21 @@ export function AdminDashboard() {
     setLoading(true);
     setError("");
     try {
-      const [nextProducts, nextCategories, nextBanners, nextUsers, settings] = await Promise.all([
+      const isAdmin = role === "ADMIN";
+      const isProductUser = role === "ADMIN" || role === "PRODUCT_USER";
+      
+      const [nextProducts, nextCategories, nextBanners, nextFlashMessages, nextUsers, settings] = await Promise.all([
         apiRequest<Product[]>("/admin/products"),
-        role === "ADMIN" ? apiRequest<Category[]>("/admin/categories") : Promise.resolve([]),
-        role === "ADMIN" ? apiRequest<Banner[]>("/admin/banners") : Promise.resolve([]),
-        role === "ADMIN" ? apiRequest<ManagedUser[]>("/admin/users") : Promise.resolve([]),
-        role === "ADMIN"
-          ? apiRequest<{ tickerMessage: string }>("/admin/settings")
-          : Promise.resolve(null),
+        isAdmin ? apiRequest<Category[]>("/admin/categories") : Promise.resolve([]),
+        isProductUser ? apiRequest<Banner[]>("/admin/banners") : Promise.resolve([]),
+        isProductUser ? apiRequest<FlashMessage[]>("/admin/flash-messages") : Promise.resolve([]),
+        isAdmin ? apiRequest<ManagedUser[]>("/admin/users") : Promise.resolve([]),
+        isAdmin ? apiRequest<{ tickerMessage: string }>("/admin/settings") : Promise.resolve(null),
       ]);
       setProducts(nextProducts);
       setCategories(nextCategories);
       setBanners(nextBanners);
+      setFlashMessages(nextFlashMessages);
       setUsers(nextUsers);
       if (settings) setTickerMessage(settings.tickerMessage);
       setCategoryDrafts(Object.fromEntries(nextCategories.map((item) => [
@@ -263,6 +277,27 @@ export function AdminDashboard() {
       await loadData("ADMIN");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Could not remove product");
+    }
+  }
+
+  async function restoreProduct(product: Product) {
+    setError("");
+    setNotice("");
+    setRestoringProductId(product.id);
+    try {
+      await apiRequest(`/admin/products/${product.id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ isActive: true }),
+      });
+      if (editingProductId === product.id) {
+        setProductForm((current) => ({ ...current, isActive: true }));
+      }
+      setNotice("Product is now visible in the storefront.");
+      await loadData("ADMIN");
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : "Could not unhide product");
+    } finally {
+      setRestoringProductId("");
     }
   }
 
@@ -518,7 +553,7 @@ export function AdminDashboard() {
                 <label className="admin-full-width">Full description<textarea rows={4} value={productForm.description} onChange={(event) => setProductForm({ ...productForm, description: event.target.value })} /></label>
                 <label>Cover color<input type="color" value={productForm.cover} onChange={(event) => setProductForm({ ...productForm, cover: event.target.value })} /></label>
                 <label>Accent color<input type="color" value={productForm.coverAccent} onChange={(event) => setProductForm({ ...productForm, coverAccent: event.target.value })} /></label>
-                <ProductImagesEditor className="admin-full-width" images={productForm.images} uploadImage={uploadImage} onError={setError} onChange={(images) => setProductForm({ ...productForm, images })} />
+                <ProductImagesEditor className="admin-full-width" images={productForm.images} uploadImage={uploadImage} onChange={(images) => setProductForm({ ...productForm, images })} />
                 <label className="admin-checkbox"><input type="checkbox" checked={productForm.stockLabel} onChange={(event) => setProductForm({ ...productForm, stockLabel: event.target.checked })} /> In stock</label>
                 <label className="admin-checkbox"><input type="checkbox" checked={productForm.featured} onChange={(event) => setProductForm({ ...productForm, featured: event.target.checked })} /> Feature on the homepage</label>
                 <label className="admin-checkbox"><input type="checkbox" checked={productForm.isActive} onChange={(event) => setProductForm({ ...productForm, isActive: event.target.checked })} /> Visible in the storefront</label>
@@ -534,7 +569,7 @@ export function AdminDashboard() {
                 <td>{product.category.name}{product.subcategory ? ` · ${product.subcategory.name}` : ""}</td>
                 <td>₹{product.price.toLocaleString("en-IN")}</td>
                 <td>{product.isActive ? "Active" : "Hidden"}</td>
-                {isAdmin && <td className="admin-row-actions"><button type="button" className="admin-secondary-button" onClick={() => { setEditingProductId(product.id); setProductForm({ name: product.name, categoryId: product.categoryId, subcategoryId: product.subcategoryId ?? "", price: String(product.price), isbn: product.isbn ?? "", author: product.author ?? "", description: product.description, stockLabel: product.stockLabel, images: product.images.map((image) => ({ provider: image.provider, url: image.url })), cover: product.cover, coverAccent: product.coverAccent, featured: product.featured, isActive: product.isActive }); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>{product.isActive && <button type="button" className="admin-danger-button" onClick={() => void deactivateProduct(product)}>Hide</button>}</td>}
+                {isAdmin && <td className="admin-row-actions"><button type="button" className="admin-secondary-button" onClick={() => { setEditingProductId(product.id); setProductForm({ name: product.name, categoryId: product.categoryId, subcategoryId: product.subcategoryId ?? "", price: String(product.price), isbn: product.isbn ?? "", author: product.author ?? "", description: product.description, stockLabel: product.stockLabel, images: product.images.map((image) => ({ provider: image.provider, url: image.url })), cover: product.cover, coverAccent: product.coverAccent, featured: product.featured, isActive: product.isActive }); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</button>{product.isActive ? <button type="button" className="admin-danger-button" onClick={() => void deactivateProduct(product)}>Hide</button> : <button type="button" className="admin-secondary-button" disabled={restoringProductId === product.id} onClick={() => void restoreProduct(product)}>{restoringProductId === product.id ? "Unhiding…" : "Unhide"}</button>}</td>}
               </tr>)}</tbody>
             </table>
             {products.length === 0 && <p className="admin-empty">No products yet. Add one above.</p>}
@@ -665,16 +700,15 @@ function ProductImagesEditor({
   images,
   uploadImage,
   onChange,
-  onError,
   className,
 }: {
   images: ProductImageDraft[];
   uploadImage: (file: File) => Promise<string>;
   onChange: (images: ProductImageDraft[]) => void;
-  onError: (message: string) => void;
   className?: string;
 }) {
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
 
   function updateImage(index: number, patch: Partial<ProductImageDraft>) {
     onChange(images.map((image, current) => (current === index ? { ...image, ...patch } : image)));
@@ -684,12 +718,13 @@ function ProductImagesEditor({
     const input = event.currentTarget;
     const file = input.files?.[0];
     if (!file) return;
+    setUploadError("");
     setUploading(true);
     try {
       const url = await uploadImage(file);
       onChange([...images, { provider: "CLOUDINARY", url }]);
     } catch (requestError) {
-      onError(requestError instanceof Error ? requestError.message : "Could not upload image");
+      setUploadError(requestError instanceof Error ? requestError.message : "Could not upload image");
     } finally {
       setUploading(false);
       input.value = "";
@@ -699,7 +734,7 @@ function ProductImagesEditor({
   return (
     <fieldset className={`admin-image-list ${className ?? ""}`}>
       <legend>Product images</legend>
-      <p className="admin-help">The first image is shown on the storefront. Upload Cloudinary files here. For Google Drive, paste an image sharing link and allow access to anyone with the link; Dropbox links must be direct image links.</p>
+      <p className="admin-help">The first image is shown on the storefront. Upload a JPEG, PNG, or WebP image up to 5 MB to Cloudinary. For Google Drive, paste an image sharing link and allow access to anyone with the link; Dropbox links must be direct image links.</p>
       {images.map((image, index) => (
         <div className="admin-image-row" key={index}>
           <select aria-label={`Image ${index + 1} provider`} value={image.provider} onChange={(event) => updateImage(index, { provider: event.target.value as ProductImageProvider })}>
@@ -713,6 +748,7 @@ function ProductImagesEditor({
         <button type="button" className="admin-secondary-button" onClick={() => onChange([...images, { provider: "GOOGLE_DRIVE", url: "" }])}>Add link</button>
         <label className="admin-upload-label">{uploading ? "Uploading…" : "Upload to Cloudinary"}<input type="file" accept="image/jpeg,image/png,image/webp" disabled={uploading} onChange={handleUpload} /></label>
       </div>
+      {uploadError && <p className="admin-error" role="alert">{uploadError}</p>}
     </fieldset>
   );
 }

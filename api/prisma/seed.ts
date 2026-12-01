@@ -1,8 +1,8 @@
 import { PrismaPg } from '@prisma/adapter-pg';
 import { hash } from 'bcryptjs';
 import 'dotenv/config';
-import { PrismaClient } from '../src/generated/prisma/client.js';
-import { categories, products } from '../../lib/products.js';
+import { PrismaClient } from '../src/generated/prisma/client.ts';
+import { categories, products } from '../../lib/products.ts';
 
 const databaseUrl = process.env.DATABASE_URL;
 const adminEmail = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();

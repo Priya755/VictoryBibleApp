@@ -7,9 +7,13 @@ import type { Product } from "@/lib/products";
 export function ProductCover({
   product,
   className = "",
+  imageUrl = product.image,
+  imageAlt = `${product.name} cover`,
 }: {
   product: Product;
   className?: string;
+  imageUrl?: string;
+  imageAlt?: string;
 }) {
   const [imageState, setImageState] = useState<"loading" | "loaded" | "failed">("loading");
   const isDetail = className.includes("product-detail-cover");
@@ -28,18 +32,19 @@ export function ProductCover({
           <em>VICTORY BIBLE STORE</em>
         </div>
       </div>
-      {product.image && imageState !== "failed" && (
+      {imageUrl && imageState !== "failed" && (
         <Image
-          alt={`${product.name} cover`}
+          alt={imageAlt}
           className={`book-cover-image${imageState === "loaded" ? " is-visible" : ""}`}
           fill
           onError={() => setImageState("failed")}
           onLoad={() => setImageState("loaded")}
           sizes={isDetail ? "(max-width: 760px) 85vw, 360px" : "(max-width: 760px) 94px, 104px"}
-          src={product.image}
+          src={imageUrl}
           unoptimized
         />
       )}
+      {imageUrl && imageState === "failed" && <span className="book-art-image-error" role="status">Image unavailable</span>}
     </div>
   );
 }

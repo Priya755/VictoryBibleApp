@@ -14,6 +14,7 @@ import type {
   SaveCategoryDto,
   SaveProductDto,
   SaveSubcategoryDto,
+  SaveFlashMessageDto,
   UpdateStoreSettingDto,
   UpdateAdminUserDto,
 } from './admin.dto.js';
@@ -607,5 +608,54 @@ export class AdminService {
       if (error.code === 'P2002') throw new ConflictException(conflict);
     }
     throw error;
+  }
+
+  listFlashMessages() {
+    return this.prisma.flashMessage.findMany({
+      orderBy: { sortOrder: 'asc' },
+    });
+  }
+
+  async createFlashMessage(input: any) {
+    if (!input.message?.trim()) {
+      throw new BadRequestException('Flash message text is required');
+    }
+
+    return this.prisma.flashMessage.create({
+      data: {
+        message: input.message,
+        type: input.type || 'info',
+        isActive: input.isActive !== false,
+        sortOrder: input.sortOrder || 0,
+        startDate: input.startDate ? new Date(input.startDate) : undefined,
+        endDate: input.endDate ? new Date(input.endDate) : undefined,
+      },
+    });
+  }
+
+  async updateFlashMessage(id: string, input: any) {
+    try {
+      return await this.prisma.flashMessage.update({
+        where: { id },
+        data: {
+          message: input.message,
+          type: input.type,
+          isActive: input.isActive,
+          sortOrder: input.sortOrder,
+          startDate: input.startDate ? new Date(input.startDate) : undefined,
+          endDate: input.endDate ? new Date(input.endDate) : undefined,
+        },
+      });
+    } catch (error) {
+      this.mapNotFound(error, 'Flash message not found');
+    }
+  }
+
+  async deleteFlashMessage(id: string) {
+    try {
+      return await this.prisma.flashMessage.delete({ where: { id } });
+    } catch (error) {
+      this.mapNotFound(error, 'Flash message not found');
+    }
   }
 }

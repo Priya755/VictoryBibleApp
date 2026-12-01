@@ -7,6 +7,9 @@ import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { PrismaModule } from './prisma.module.js';
+import { CustomerModule } from './customer/customer.module.js';
+import { PaymentModule } from './payment/payment.module.js';
+import { OrdersModule } from './orders/orders.module.js';
 
 @Module({
   imports: [
@@ -16,6 +19,9 @@ import { PrismaModule } from './prisma.module.js';
     AuthModule,
     CatalogModule,
     AdminModule,
+    CustomerModule,
+    PaymentModule,
+    OrdersModule,
   ],
   controllers: [AppController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

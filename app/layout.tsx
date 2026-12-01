@@ -3,7 +3,9 @@ import "./globals.css";
 import { StoreProvider } from "@/components/store-provider";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import { Icon } from "@/components/icons";
 import { getCategories, getStoreSettings } from "@/lib/catalog";
+import { whatsappUrl } from "@/lib/contact";
 
 export const metadata: Metadata = {
   title: "Victory Bible Store | Books. Faith. Hope.",
@@ -24,6 +26,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <SiteHeader categories={navigationCategories} tickerMessage={storeSettings.tickerMessage} />
           {children}
           <SiteFooter categories={navigationCategories} />
+          <a className="whatsapp-chat" href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="Chat with Victory Bible Store on WhatsApp (opens in a new tab)">
+            <Icon name="chat" />
+            <span>WhatsApp</span>
+          </a>
         </StoreProvider>
       </body>
     </html>

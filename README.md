@@ -50,7 +50,10 @@ The API listens on [http://localhost:3001](http://localhost:3001). Its liveness 
 - A full `/shop` catalog page with category, price, and sort filters; category pages also filter by price and sort order
 - Example product catalog in `lib/products.ts`
 - Product cover images can be added under `public/products` and referenced by each product's optional `image` path; the existing illustrated covers remain as a fallback
+- Product cards and detail pages include image navigation when a product has multiple images
 - Search, cart persistence in local storage, quantity controls, and a checkout preview
+- WhatsApp chat links with a prefilled message on every page and the Contact Us page, configured in `lib/contact.ts`
 - The checkout is a UI preview only; no payment is collected
+- Customer accounts use a phone number and password or SMS code. Registration requires SMS verification; codes expire after five minutes. Phone numbers identify order history, while billing email addresses need not be unique.
 
-The storefront reads its catalog and banners from the NestJS API. Visit `/admin` to sign in and manage banners, categories, subcategories, products, and staff accounts. `ADMIN` has full access; `PRODUCT_NAME_EDITOR` can view products and change product names only. Razorpay and Resend still need implementation before launch.
+The storefront reads its catalog and banners from the NestJS API. Visit `/admin` or use the Admin link in the footer to sign in and manage banners, categories, subcategories, products, and staff accounts. `ADMIN` has full access; `PRODUCT_NAME_EDITOR` can view products and change product names only. SMS requires Twilio configuration described in `api/README.md`. Real checkout, order import, Razorpay, and Resend still need implementation before launch.

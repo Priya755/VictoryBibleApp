@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import type { StoreCategory } from "@/lib/products";
 import { useStore } from "@/components/store-provider";
@@ -17,6 +17,7 @@ export function SiteHeader({
 }) {
   const { itemCount } = useStore();
   const router = useRouter();
+  const pathname = usePathname();
   const [search, setSearch] = useState("");
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
@@ -46,9 +47,9 @@ export function SiteHeader({
           <span><strong>VICTORY</strong><small>BIBLE STORE</small></span>
         </Link>
         <nav className="main-nav" aria-label="Main navigation">
-          <Link className="nav-active" href="/">Home</Link>
-          <Link href="/shop">Shop <span>⌄</span></Link>
-          {categories.map((category) => <Link href={`/${category.slug}`} key={category.slug}>{category.name}</Link>)}
+          <Link href="/" aria-current={pathname === "/" ? "page" : undefined}>Home</Link>
+          <Link href="/shop" aria-current={pathname === "/shop" ? "page" : undefined}>Shop</Link>
+          {categories.map((category) => <Link href={`/${category.slug}`} key={category.slug} aria-current={pathname === `/${category.slug}` ? "page" : undefined}>{category.name}</Link>)}
         </nav>
         <div className="header-actions">
           <form className="search-box" onSubmit={submitSearch}>
@@ -63,7 +64,7 @@ export function SiteHeader({
         </div>
       </header>
       <div className="mobile-nav">
-        {categories.map((category) => <Link key={category.slug} href={`/${category.slug}`}>{category.name}</Link>)}
+        {categories.map((category) => <Link key={category.slug} href={`/${category.slug}`} aria-current={pathname === `/${category.slug}` ? "page" : undefined}>{category.name}</Link>)}
       </div>
     </>
   );

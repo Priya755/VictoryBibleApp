@@ -1,2 +1,2 @@
-import { InfoPage } from "@/components/info-page";
-export default function AccountPage() { return <InfoPage slug="account" />; }
+import { CustomerAccount } from "@/components/customer-account";
+export default function AccountPage() { return <CustomerAccount />; }

@@ -25,6 +25,7 @@ import {
   SaveProductDto,
   SaveProductNameDto,
   SaveSubcategoryDto,
+  SaveFlashMessageDto,
   UpdateStoreSettingDto,
   UpdateAdminUserDto,
 } from './admin.dto.js';
@@ -32,6 +33,8 @@ import { AdminService } from './admin.service.js';
 import { ImageUploadService } from './image-upload.service.js';
 
 const ADMIN = [AdminRole.ADMIN];
+const PRODUCT_USER = [AdminRole.PRODUCT_USER, AdminRole.ADMIN];
+const ADMIN_ONLY = [AdminRole.ADMIN];
 
 @Controller('admin')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -47,13 +50,13 @@ export class AdminController {
   }
 
   @Post('products')
-  @Roles(...ADMIN)
+  @Roles(...PRODUCT_USER)
   createProduct(@Body() body: SaveProductDto) {
     return this.admin.createProduct(body);
   }
 
   @Patch('products/:id')
-  @Roles(...ADMIN)
+  @Roles(...PRODUCT_USER)
   updateProduct(@Param('id') id: string, @Body() body: SaveProductDto) {
     return this.admin.updateProduct(id, body);
   }
@@ -132,21 +135,45 @@ export class AdminController {
   }
 
   @Post('banners')
-  @Roles(...ADMIN)
+  @Roles(...PRODUCT_USER)
   createBanner(@Body() body: SaveBannerDto) {
     return this.admin.createBanner(body);
   }
 
   @Patch('banners/:id')
-  @Roles(...ADMIN)
+  @Roles(...PRODUCT_USER)
   updateBanner(@Param('id') id: string, @Body() body: SaveBannerDto) {
     return this.admin.updateBanner(id, body);
   }
 
   @Delete('banners/:id')
-  @Roles(...ADMIN)
+  @Roles(...PRODUCT_USER)
   deactivateBanner(@Param('id') id: string) {
     return this.admin.deactivateBanner(id);
+  }
+
+  @Get('flash-messages')
+  @Roles(...PRODUCT_USER)
+  listFlashMessages() {
+    return this.admin.listFlashMessages();
+  }
+
+  @Post('flash-messages')
+  @Roles(...PRODUCT_USER)
+  createFlashMessage(@Body() body: SaveFlashMessageDto) {
+    return this.admin.createFlashMessage(body);
+  }
+
+  @Patch('flash-messages/:id')
+  @Roles(...PRODUCT_USER)
+  updateFlashMessage(@Param('id') id: string, @Body() body: SaveFlashMessageDto) {
+    return this.admin.updateFlashMessage(id, body);
+  }
+
+  @Delete('flash-messages/:id')
+  @Roles(...PRODUCT_USER)
+  deleteFlashMessage(@Param('id') id: string) {
+    return this.admin.deleteFlashMessage(id);
   }
 
   @Get('users')

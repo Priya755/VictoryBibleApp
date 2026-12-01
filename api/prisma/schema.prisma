@@ -10,6 +10,7 @@ datasource db {
 enum AdminRole {
   ADMIN
   PRODUCT_NAME_EDITOR
+  PRODUCT_USER
 }
 
 enum ImageProvider {
@@ -92,6 +93,18 @@ model Banner {
   updatedAt  DateTime @updatedAt
 }
 
+model FlashMessage {
+  id        String   @id @default(cuid())
+  message   String
+  type      String   @default("info")
+  isActive  Boolean  @default(true)
+  sortOrder Int      @default(0)
+  startDate DateTime?
+  endDate   DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model StoreSetting {
   id            String   @id @default("storefront")
   tickerMessage String   @default("Welcome to Victory Bible Store")
@@ -106,4 +119,83 @@ model AdminUser {
   isActive     Boolean   @default(true)
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+}
+
+model Customer {
+  id           String   @id @default(cuid())
+  phone        String   @unique
+  passwordHash String
+  firstName    String?
+  lastName     String?
+  email        String?
+  loginAttempts Int     @default(0)
+  loginWindowAt DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model CustomerOtp {
+  phone     String   @id
+  challenge String   @unique
+  codeHash  String
+  purpose   String
+  firstName String?
+  lastName  String?
+  email     String?
+  sentAt    DateTime
+  expiresAt DateTime
+  attempts  Int      @default(0)
+}
+
+model CustomerOrder {
+  id          String              @id @default(cuid())
+  reference   String              @unique
+  phone       String
+  email       String
+  placedAt    DateTime
+  status      String
+  total       Int
+  items       CustomerOrderItem[]
+
+  @@index([phone, placedAt])
+}
+
+model CustomerOrderItem {
+  id        String        @id @default(cuid())
+  orderId   String
+  name      String
+  quantity  Int
+  unitPrice Int
+  order     CustomerOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model GuestOrder {
+  id            String          @id
+  firstName     String
+  lastName      String
+  email         String
+  phoneNumber   String
+  address       String
+  city          String?
+  state         String?
+  pinCode       String?
+  totalAmount   Int
+  status        String          @default("pending")
+  items         GuestOrderItem[]
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+
+  @@index([phoneNumber, createdAt])
+  @@index([email, createdAt])
+}
+
+model GuestOrderItem {
+  id        String     @id @default(cuid())
+  orderId   String
+  productId String
+  quantity  Int
+  price     Int
+  order     GuestOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
 }
